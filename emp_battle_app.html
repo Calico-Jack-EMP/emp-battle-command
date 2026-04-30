@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMP Battle Command — Kingdom 1648</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Barlow:wght@300;400;500&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --bg2: #0f1318;
+    --bg3: #141920;
+    --bg4: #1a2028;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --gold: #c9963a;
+    --gold2: #e8b455;
+    --gold-dim: rgba(201,150,58,0.15);
+    --red: #c74444;
+    --red-dim: rgba(199,68,68,0.12);
+    --green: #3a8c5e;
+    --green-dim: rgba(58,140,94,0.12);
+    --blue: #3a6ec7;
+    --blue-dim: rgba(58,110,199,0.12);
+    --text: #d8d4cc;
+    --text2: #8a8680;
+    --text3: #5a5652;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; font-weight: 300; min-height: 100vh; line-height: 1.5; }
+
+  header { background: var(--bg2); border-bottom: 1px solid var(--border2); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+  .logo { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.12em; color: var(--gold); display: flex; align-items: center; gap: 10px; }
+  .logo-badge { background: var(--gold); color: #000; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 3px; letter-spacing: 0.08em; }
+  .header-meta { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text3); letter-spacing: 0.08em; }
+  .header-meta span { color: var(--gold); }
+
+  nav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; gap: 0; overflow-x: auto; }
+  nav button { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); background: none; border: none; border-bottom: 2px solid transparent; padding: 12px 18px; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+  nav button:hover { color: var(--text2); }
+  nav button.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  .page { display: none; padding: 2rem; max-width: 1000px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  .section-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; margin: 2rem 0 0.75rem; display: flex; align-items: center; gap: 8px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .section-label:first-child { margin-top: 0; }
+
+  .card { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 1.25rem 1.5rem; margin-bottom: 0.75rem; }
+  .card-title { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 0.05em; color: var(--text); margin-bottom: 0.5rem; }
+  .card p, .card li { font-size: 14px; color: var(--text2); line-height: 1.7; }
+  .card ul { padding-left: 1.1rem; }
+  .card li { margin-bottom: 0.25rem; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.5rem; }
+  .stat-box { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 1rem 1.25rem; text-align: center; }
+  .stat-val { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: 0.05em; color: var(--gold); }
+  .stat-lbl { font-size: 11px; color: var(--text3); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
+
+  .alert { background: var(--red-dim); border: 1px solid rgba(199,68,68,0.25); border-left: 3px solid var(--red); border-radius: 4px; padding: 0.75rem 1rem; font-size: 13px; color: #d87070; margin-bottom: 1rem; line-height: 1.6; }
+  .alert strong { font-family: 'Rajdhani', sans-serif; font-size: 15px; letter-spacing: .04em; display: block; margin-bottom: 3px; }
+  .alert-gold { background: var(--gold-dim); border-color: rgba(201,150,58,0.25); border-left-color: var(--gold); color: #c9a060; }
+  .alert-gold strong { color: var(--gold2); }
+  .alert-blue { background: var(--blue-dim); border-color: rgba(58,110,199,0.25); border-left-color: var(--blue); color: #7099d8; }
+  .alert-blue strong { color: #90b0e8; }
+
+  .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+  .role-card { background: var(--bg4); border: 1px solid var(--border); border-radius: 6px; padding: 1rem 1.1rem; }
+  .role-card .role-name { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 600; color: var(--gold2); margin-bottom: 0.35rem; letter-spacing: 0.04em; }
+  .role-card .role-desc { font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+  /* Formation comparison table */
+  .form-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 0.5rem; }
+  .form-table th { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  .form-table td { padding: 8px 10px; color: var(--text2); border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
+  .form-table tr:last-child td { border-bottom: none; }
+  .form-table .highlight { color: var(--gold); font-family: 'Share Tech Mono', monospace; font-size: 12px; }
+  .form-table .highlight-def { color: #7099d8; font-family: 'Share Tech Mono', monospace; font-size: 12px; }
+
+  .timeline { margin-bottom: 1rem; }
+  .timeline-row { display: flex; gap: 0; align-items: stretch; margin-bottom: 0.6rem; border-radius: 5px; overflow: hidden; border: 1px solid var(--border); }
+  .timeline-time { font-family: 'Share Tech Mono', monospace; font-size: 12px; background: var(--bg4); color: var(--gold); padding: 0.75rem 1rem; min-width: 110px; display: flex; align-items: center; white-space: nowrap; border-right: 1px solid var(--border); }
+  .timeline-body { background: var(--bg3); padding: 0.75rem 1rem; flex: 1; }
+  .timeline-body strong { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 14px; color: var(--text); display: block; margin-bottom: 0.2rem; letter-spacing: 0.03em; }
+  .timeline-body ul { padding-left: 1rem; margin: 0; }
+  .timeline-body li { font-size: 12px; color: var(--text2); line-height: 1.7; }
+  .timeline-body .li-red { color: #d87070; }
+  .timeline-body .li-gold { color: var(--gold); }
+
+  /* Messages */
+  .msg-controls { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  .msg-controls h3 { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 0.75rem; letter-spacing: 0.04em; }
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
+  .input-row:last-child { margin-bottom: 0; }
+  .input-group label { font-size: 11px; letter-spacing: 0.08em; color: var(--text3); text-transform: uppercase; display: block; margin-bottom: 5px; }
+  .input-group input, .input-group select { width: 100%; background: var(--bg4); border: 1px solid var(--border2); border-radius: 4px; padding: 8px 10px; font-family: 'Barlow', sans-serif; font-size: 13px; color: var(--text); outline: none; transition: border-color 0.15s; }
+  .input-group input:focus, .input-group select:focus { border-color: var(--gold); }
+  .input-group select option { background: var(--bg4); }
+
+  .lang-tabs { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .lang-btn { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; background: var(--bg4); border: 1px solid var(--border); border-radius: 4px; color: var(--text3); padding: 5px 12px; cursor: pointer; transition: all 0.15s; }
+  .lang-btn:hover { color: var(--text2); border-color: var(--border2); }
+  .lang-btn.active { background: var(--gold-dim); border-color: rgba(201,150,58,0.3); color: var(--gold); }
+
+  .msg-block { background: var(--bg4); border: 1px solid var(--border); border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; }
+  .msg-block.msg-garrison { border-color: rgba(58,110,199,0.25); }
+  .msg-block-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+  .msg-tag { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase; }
+  .msg-tag-blue { color: #7099d8; }
+  .msg-tag-red { color: #d87070; }
+  .copy-btn { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; background: var(--bg3); border: 1px solid var(--border2); border-radius: 4px; color: var(--text2); padding: 4px 12px; cursor: pointer; transition: all 0.15s; }
+  .copy-btn:hover { color: var(--gold); border-color: rgba(201,150,58,0.3); }
+  .copy-btn.copied { color: #5aaa80; border-color: rgba(58,140,94,0.3); }
+  .msg-text { font-family: 'Share Tech Mono', monospace; font-size: 12px; white-space: pre-wrap; line-height: 1.8; color: var(--text); }
+
+  .checklist { list-style: none; }
+  .checklist li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--text2); padding: 0.5rem 0; border-bottom: 1px solid var(--border); line-height: 1.5; }
+  .checklist li:last-child { border-bottom: none; }
+  .check-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); margin-top: 6px; flex-shrink: 0; }
+
+  .step-row { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 0.75rem; }
+  .step-num { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 28px; color: rgba(201,150,58,0.2); line-height: 1; min-width: 28px; text-align: right; }
+  .step-body .step-title { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: 0.03em; margin-bottom: 0.25rem; }
+  .step-body p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .page { padding: 1rem; }
+    header { padding: 0 1rem; }
+    nav { padding: 0 0.5rem; }
+    nav button { padding: 12px 12px; font-size: 12px; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .input-row { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="logo-badge">EMP</span>BATTLE COMMAND</div>
+  <div class="header-meta">KINGDOM <span>1648</span> &nbsp;·&nbsp; EMPIRE ALLIANCE</div>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('overview',this)">Overview</button>
+  <button onclick="showPage('formations',this)">Formations</button>
+  <button onclick="showPage('roles',this)">Roles</button>
+  <button onclick="showPage('execution',this)">Execution</button>
+  <button onclick="showPage('training',this)">Training</button>
+  <button onclick="showPage('messages',this)">Messages</button>
+</nav>
+
+<!-- ══════════ OVERVIEW ══════════ -->
+<div id="page-overview" class="page active">
+  <div class="section-label">Battle standards</div>
+  <div class="stat-grid">
+    <div class="stat-box"><div class="stat-val">50/20/30</div><div class="stat-lbl">Offensive (Inf/Cav/Arc)</div></div>
+    <div class="stat-box"><div class="stat-val">70/30/0</div><div class="stat-lbl">Garrison / Defense</div></div>
+    <div class="stat-box"><div class="stat-box" style="border:none;padding:0"><div class="stat-val" style="color:var(--gold2);font-size:18px;">Amadeus</div><div class="stat-lbl">or Chenko — lead hero</div></div></div>
+  </div>
+
+  <div class="section-label">Three failure points</div>
+  <div class="alert"><strong>Failure 1 — No confirmed rally leader</strong>Battles stall when no one steps up to host, or multiple members assume someone else will. Fix: pre-assign rally leaders by name before the event opens.</div>
+  <div class="alert"><strong>Failure 2 — Unverified teleport</strong>A rally leader who has not teleported to the battle zone is useless even if they launch. Fix: require leaders to confirm location in chat before start time.</div>
+  <div class="alert"><strong>Failure 3 — Wrong formation or hero</strong>Members joining with incorrect troop ratios or the wrong lead hero dilute the rally. Members garrisoned with offensive troops weaken the defense. Fix: post formation standard before every battle and call garrison evacuations immediately.</div>
+
+  <div class="section-label">Core principle</div>
+  <div class="card"><p>Formation ratios matter less than synchronized sends, pre-assigned roles, confirmed positions, and correct garrison discipline. A well-organized alliance with average power beats a stronger alliance that improvises. Every piece of this framework exists to eliminate improvisation on battle day.</p></div>
+</div>
+
+<!-- ══════════ FORMATIONS ══════════ -->
+<div id="page-formations" class="page">
+
+  <div class="section-label">Offensive — rally attack</div>
+  <div class="card">
+    <div class="card-title">Standard rally formation — 50 / 20 / 30</div>
+    <p style="margin-bottom:.75rem;">Used by rally leaders and all joiners attacking an enemy position. Balanced infantry front line, cavalry to counter enemy archers, archers for ranged output.</p>
+    <table class="form-table">
+      <tr><th>Role</th><th>Formation</th><th>Hero 1</th><th>Notes</th></tr>
+      <tr><td>Rally leader (has Amadeus)</td><td class="highlight">50 / 20 / 30</td><td>Amadeus</td><td>Preferred. Set rally timer to 1 minute.</td></tr>
+      <tr><td>Rally leader (no Amadeus)</td><td class="highlight">50 / 20 / 30</td><td>Chenko</td><td>Chenko is the required fallback. If neither available, notify coordinator — do not host.</td></tr>
+      <tr><td>Joiner (has Amadeus or Chenko)</td><td class="highlight">50 / 20 / 30</td><td>Amadeus or Chenko</td><td>Join immediately when rally opens.</td></tr>
+      <tr><td>Joiner (no Amadeus or Chenko)</td><td class="highlight">50 / 20 / 30</td><td>Best available hero</td><td>Use 50/20/30 formation. Place strongest march hero in slot 1.</td></tr>
+    </table>
+  </div>
+
+  <div class="section-label">Defensive — garrison</div>
+  <div class="alert alert-red" style="color:#d87070;background:var(--red-dim);border-left:3px solid var(--red);border-radius:4px;padding:.75rem 1rem;font-size:13px;margin-bottom:1rem;">
+    <strong>Garrison evacuation rule</strong>Any member with an offensive formation (50/20/30) currently in garrison must vacate immediately when a battle begins. Offensive formations in garrison drain defense. Switch to defensive formation or leave the garrison — do not stay in with attack troops.
+  </div>
+  <div class="card">
+    <div class="card-title">Garrison / defense formation — 70 / 30 / 0</div>
+    <p style="margin-bottom:.75rem;">Used only when reinforcing or garrisoning a castle or structure. Heavy infantry absorbs attacks. Cavalry eliminates enemy archers that break through. Archers have low defensive value — exclude them entirely.</p>
+    <table class="form-table">
+      <tr><th>Situation</th><th>Formation</th><th>Hero 1</th><th>Notes</th></tr>
+      <tr><td>Garrisoning — has Amadeus</td><td class="highlight-def">70 / 30 / 0</td><td>Amadeus</td><td>Amadeus works in both roles. Use defensive formation.</td></tr>
+      <tr><td>Garrisoning — no Amadeus</td><td class="highlight-def">70 / 30 / 0</td><td>Best defensive hero</td><td>Switch to your strongest defensive hero. Formation is critical — 70/30/0 only.</td></tr>
+      <tr><td>Offensive troops in garrison</td><td style="color:#d87070;">EVACUATE</td><td>—</td><td>Leave garrison immediately. Rejoin as rally joiner with 50/20/30, or switch formation before re-entering.</td></tr>
+    </table>
+  </div>
+
+  <div class="section-label">Rally timer</div>
+  <div class="card">
+    <div class="card-title">Default: 1 minute</div>
+    <p>Set the rally timer to 1 minute for all rallies unless the coordinator specifies otherwise. Short timers keep pressure constant and prevent members from waiting too long to join. Do not use the default game timer — override it to 1 minute every time.</p>
+  </div>
+</div>
+
+<!-- ══════════ ROLES ══════════ -->
+<div id="page-roles" class="page">
+  <div class="section-label">Pre-assigned roles</div>
+  <div class="role-grid">
+    <div class="role-card">
+      <div class="role-name">Rally Leader — Primary</div>
+      <div class="role-desc">Hosts the rally. Teleports to zone and confirms in chat. Sets 1-minute timer. Amadeus first, Chenko if needed. Launches on schedule.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-name">Rally Leader — Backup</div>
+      <div class="role-desc">Steps in if primary is silent at T-20 min. Must also teleport. Cannot wait for primary to fail first.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-name">Rally Joiner</div>
+      <div class="role-desc">All members not leading. Formation 50/20/30. Join immediately. If garrisoned with offensive troops — evacuate first.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-name">Garrison Member</div>
+      <div class="role-desc">Formation 70/30/0 only. Defensive hero in slot 1. If currently in garrison with offensive troops — leave immediately and switch formation.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-name">Coordinator (R4/R5)</div>
+      <div class="role-desc">Posts all pre-battle messages. Calls teleport check. Calls garrison evacuation. Activates backup at T-20. Calls launch.</div>
+    </div>
+  </div>
+
+  <div class="section-label">Rally leader qualifications</div>
+  <div class="card">
+    <ul>
+      <li>Has Amadeus or Chenko available and set as hero 1</li>
+      <li>Has sufficient troop count to host a meaningful rally</li>
+      <li>Is online and responsive during the battle window</li>
+      <li>Is willing to teleport immediately when called</li>
+      <li>Knows how to set the rally timer to 1 minute</li>
+      <li>Can communicate in chat — even basic confirmation is enough</li>
+    </ul>
+  </div>
+
+  <div class="section-label">Backup activation rule</div>
+  <div class="alert alert-gold"><strong>Backup activation</strong>Primary rally leader has not confirmed teleport at T-20 min → backup activates immediately. Coordinator announces it in chat. No waiting, no asking — announce and proceed.</div>
+</div>
+
+<!-- ══════════ EXECUTION ══════════ -->
+<div id="page-execution" class="page">
+  <div class="section-label">Battle day timeline</div>
+  <div class="timeline">
+    <div class="timeline-row">
+      <div class="timeline-time">T-60 min</div>
+      <div class="timeline-body">
+        <strong>Alert and assign</strong>
+        <ul>
+          <li>Coordinator posts the pre-battle message</li>
+          <li>Names rally leader and backup by name in chat</li>
+          <li>Posts formation and hero standard for both offensive and garrison</li>
+          <li>Asks for confirmation replies — reply 1 if ready</li>
+        </ul>
+      </div>
+    </div>
+    <div class="timeline-row">
+      <div class="timeline-time">T-30 min</div>
+      <div class="timeline-body">
+        <strong>Teleport check + garrison check</strong>
+        <ul>
+          <li>Coordinator calls the teleport order for rally leaders</li>
+          <li>Coordinator posts garrison evacuation warning</li>
+          <li class="li-red">Any member in garrison with offensive troops must evacuate and switch to 70/30/0 now</li>
+          <li>Rally leader confirms location in chat</li>
+        </ul>
+      </div>
+    </div>
+    <div class="timeline-row">
+      <div class="timeline-time">T-20 min</div>
+      <div class="timeline-body">
+        <strong>Backup check</strong>
+        <ul>
+          <li class="li-red">If primary rally leader has not confirmed — backup activates immediately</li>
+          <li>Coordinator announces backup by name in chat</li>
+          <li>No waiting — proceed with backup</li>
+        </ul>
+      </div>
+    </div>
+    <div class="timeline-row">
+      <div class="timeline-time">T-10 min</div>
+      <div class="timeline-body">
+        <strong>Final formation reminder</strong>
+        <ul>
+          <li>Coordinator posts the short formation reminder</li>
+          <li>All members set march: 50/20/30 — Hero 1: Amadeus or Chenko</li>
+          <li class="li-gold">Garrison members: 70/30/0 only — offensive troops must leave</li>
+        </ul>
+      </div>
+    </div>
+    <div class="timeline-row">
+      <div class="timeline-time">T-0 — Start</div>
+      <div class="timeline-body">
+        <strong>Launch</strong>
+        <ul>
+          <li>Rally leader hosts with 1-minute timer — immediately at start</li>
+          <li>Coordinator posts the join call in chat</li>
+          <li>All available members join — no waiting</li>
+          <li>If rally fills, rally leader hosts a second rally immediately</li>
+        </ul>
+      </div>
+    </div>
+    <div class="timeline-row">
+      <div class="timeline-time">During</div>
+      <div class="timeline-body">
+        <strong>In-battle discipline</strong>
+        <ul>
+          <li>Coordinator repeats the formation line when rally refreshes</li>
+          <li>Backup rally leader steps up if primary is lost or delayed</li>
+          <li class="li-red">Any member joining garrison mid-battle must have 70/30/0 — no exceptions</li>
+          <li>No long messages during live battle — short calls only</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Decision rules</div>
+  <div class="alert alert-gold"><strong>Backup activation</strong>Primary not confirmed at T-20 → backup activates. Coordinator announces. No waiting, no asking.</div>
+  <div class="alert"><strong>Garrison evacuation</strong>Offensive formation in garrison at battle start → evacuate immediately. Switch to 70/30/0 or join as rally joiner. Offensive troops in garrison cost the alliance defense.</div>
+  <div class="alert alert-blue"><strong>Rally fill protocol</strong>When the rally fills before battle time, rally leader hosts a second immediately with 1-minute timer. Do not let extra troops sit idle.</div>
+</div>
+
+<!-- ══════════ TRAINING ══════════ -->
+<div id="page-training" class="page">
+  <div class="section-label">Pre-event training sequence</div>
+  <div class="card">
+    <div class="step-row">
+      <div class="step-num">1</div>
+      <div class="step-body"><div class="step-title">Formation drill — both formations</div><p>Post both standards in chat: 50/20/30 for attack, 70/30/0 for garrison. Ask members to confirm they know how to switch. Reply 1 if ready. This surfaces who is uncertain before battle day.</p></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">2</div>
+      <div class="step-body"><div class="step-title">Hero lineup check</div><p>Ask each member to confirm Amadeus or Chenko availability. Members with neither must know to put their strongest march hero in slot 1. Rally leaders must have one of the two preferred heroes.</p></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">3</div>
+      <div class="step-body"><div class="step-title">Garrison evacuation drill</div><p>Post a practice garrison evacuation call. Ask any member currently garrisoned to leave, switch to 70/30/0, and confirm in chat. Members who have never done this will hesitate on battle day.</p></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">4</div>
+      <div class="step-body"><div class="step-title">Teleport drill</div><p>Before a non-critical event, practice the teleport call. Post a rally point. All members teleport and confirm in chat. Makes the motion automatic for members who have never done it.</p></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">5</div>
+      <div class="step-body"><div class="step-title">Rally leader identification + timer check</div><p>Directly ask who is willing to be primary or backup. Assign publicly. Also confirm rally leaders know how to set the timer to 1 minute — walk through it if needed.</p></div>
+    </div>
+    <div class="step-row" style="margin-bottom:0">
+      <div class="step-num">6</div>
+      <div class="step-body"><div class="step-title">Practice rally</div><p>Run a full practice mobilization during a smaller event. Coordinator calls all standard messages. Rally leader sets 1-minute timer. Joiners use 50/20/30. Garrison members use 70/30/0. Debrief afterward.</p></div>
+    </div>
+  </div>
+
+  <div class="section-label">Ongoing standards</div>
+  <div class="card">
+    <ul class="checklist">
+      <li><span class="check-dot"></span>Both formation standards posted before every battle — offensive and garrison</li>
+      <li><span class="check-dot"></span>Rally leaders named by role, not implied</li>
+      <li><span class="check-dot"></span>Rally timer set to 1 minute — confirmed before every battle</li>
+      <li><span class="check-dot"></span>Teleport confirmation required from leaders before launch</li>
+      <li><span class="check-dot"></span>Garrison evacuation called at T-30 every battle — not optional</li>
+      <li><span class="check-dot"></span>Members with repeated wrong formations or garrison violations receive a direct message from R4/R5</li>
+      <li><span class="check-dot"></span>New members receive both formation standards in welcome message</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════ MESSAGES ══════════ -->
+<div id="page-messages" class="page">
+  <div class="section-label">Fill in details</div>
+  <div class="msg-controls">
+    <h3>Battle parameters</h3>
+    <div class="input-row">
+      <div class="input-group"><label>Event name</label><input id="inp-event" type="text" placeholder="e.g. Castle Battle" oninput="renderMessages()"></div>
+      <div class="input-group"><label>Primary rally leader</label><input id="inp-primary" type="text" placeholder="Member name" oninput="renderMessages()"></div>
+    </div>
+    <div class="input-row">
+      <div class="input-group"><label>Backup rally leader</label><input id="inp-backup" type="text" placeholder="Member name" oninput="renderMessages()"></div>
+      <div class="input-group"><label>Backup to activate (if needed)</label><input id="inp-backup2" type="text" placeholder="Same or different" oninput="renderMessages()"></div>
+    </div>
+  </div>
+
+  <div class="section-label">Language</div>
+  <div class="lang-tabs">
+    <button class="lang-btn active" onclick="setLang('en',this)">English</button>
+    <button class="lang-btn" onclick="setLang('pt',this)">Português</button>
+    <button class="lang-btn" onclick="setLang('ar',this)">العربية</button>
+  </div>
+
+  <div id="messages-container"></div>
+
+  <div class="section-label">Paste guidance</div>
+  <div class="card"><p>All messages use plain text with dashes — no bullet points, no markdown. Safe to copy-paste directly on iOS into game chat. Plain language translates more cleanly through KingShot auto-translation.</p></div>
+</div>
+
+<script>
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+let currentLang = 'en';
+function setLang(lang, btn) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMessages();
+}
+
+function getMessages(lang, event, primary, backup, backup2) {
+  const ev = event || '[EVENT NAME]';
+  const pr = primary || '[PRIMARY LEADER]';
+  const bk = backup || '[BACKUP LEADER]';
+  const bk2 = backup2 || bk;
+
+  const msgs = {
+    en: [
+      { tag: 'Pre-battle alert — T-60 min', type: 'standard',
+        text: `BATTLE ALERT — ${ev}
+Battle starts in 60 minutes.
+
+Rally leaders:
+- Primary: ${pr}
+- Backup: ${bk}
+
+ATTACK (rally): 50 Infantry / 20 Cavalry / 30 Archers
+GARRISON (defense): 70 Infantry / 30 Cavalry / 0 Archers
+
+Hero 1: Amadeus (or Chenko if no Amadeus)
+Rally timer: 1 minute
+
+If you are in garrison with offensive troops — leave and switch to 70/30/0.
+Reply 1 if you are ready.
+EMP — Empire [1648]` },
+
+      { tag: 'Teleport + garrison check — T-30 min', type: 'standard',
+        text: `TELEPORT NOW — ${pr}
+${pr}, teleport to the battle zone and confirm here.
+
+GARRISON WARNING:
+If you are in garrison with 50/20/30 formation — leave now.
+Switch to 70/30/0 before re-entering garrison.
+Offensive troops in garrison weaken our defense.
+
+All members: be ready to join the rally when it opens.
+Formation: 50 / 20 / 30 — Hero 1: Amadeus or Chenko
+Rally timer: 1 minute` },
+
+      { tag: 'Garrison evacuation — urgent', type: 'garrison',
+        text: `GARRISON ALERT — EVACUATE NOW
+If you are in garrison with offensive formation (50/20/30):
+- Leave garrison immediately
+- Switch formation to 70 Infantry / 30 Cavalry / 0 Archers
+- Switch to your strongest defensive hero
+- Re-enter garrison with defensive formation only
+
+Offensive troops in garrison cost us defense. Act now.
+EMP — Empire [1648]` },
+
+      { tag: 'Backup activation — T-20 min', type: 'standard',
+        text: `BACKUP RALLY LEADER: ${bk2}
+${bk2}, please teleport and prepare to host the rally.
+Primary leader has not confirmed. Activating backup now.
+
+All members: stand by. Join as soon as the rally opens.
+Formation: 50 / 20 / 30 — Hero 1: Amadeus or Chenko` },
+
+      { tag: 'Formation reminder — T-10 min', type: 'standard',
+        text: `10 MINUTES — Set your march now.
+
+ATTACK: 50 Infantry / 20 Cavalry / 30 Archers
+Hero 1: Amadeus — Backup: Chenko
+If no Amadeus or Chenko: use your best march hero in slot 1.
+
+GARRISON: 70 Infantry / 30 Cavalry / 0 Archers
+If in garrison with offensive troops — leave now.
+
+Join the rally immediately when it appears. Do not wait.` },
+
+      { tag: 'Join call — Battle start', type: 'standard',
+        text: `RALLY IS OPEN — JOIN NOW
+Formation: 50 / 20 / 30 (Infantry / Cavalry / Archers)
+Hero 1: Amadeus or Chenko
+Rally timer: 1 minute
+Do not wait — join immediately.` }
+    ],
+
+    pt: [
+      { tag: 'Alerta de batalha — T-60 min', type: 'standard',
+        text: `ALERTA DE BATALHA — ${ev}
+A batalha começa em 60 minutos.
+
+Lideres do rally:
+- Principal: ${pr}
+- Reserva: ${bk}
+
+ATAQUE (rally): 50 Infantaria / 20 Cavalaria / 30 Arqueiros
+GUARNICAO (defesa): 70 Infantaria / 30 Cavalaria / 0 Arqueiros
+
+Heroi 1: Amadeus (ou Chenko se nao tiver Amadeus)
+Tempo do rally: 1 minuto
+
+Se voce esta na guarnicao com tropas ofensivas — saia e mude para 70/30/0.
+Responda 1 se estiver pronto.
+EMP — Imperio [1648]` },
+
+      { tag: 'Teleporte + guarnicao — T-30 min', type: 'standard',
+        text: `TELETRANSPORTE AGORA — ${pr}
+${pr}, teletransporte para a zona de batalha e confirme aqui.
+
+AVISO DE GUARNICAO:
+Se voce esta na guarnicao com formacao 50/20/30 — saia agora.
+Mude para 70/30/0 antes de entrar novamente na guarnicao.
+Tropas ofensivas na guarnicao enfraquecem nossa defesa.
+
+Todos os membros: fiquem prontos para entrar no rally quando abrir.
+Formacao: 50 / 20 / 30 — Heroi 1: Amadeus ou Chenko
+Tempo do rally: 1 minuto` },
+
+      { tag: 'Evacuacao da guarnicao — urgente', type: 'garrison',
+        text: `ALERTA DE GUARNICAO — EVACUE AGORA
+Se voce esta na guarnicao com formacao ofensiva (50/20/30):
+- Saia da guarnicao imediatamente
+- Mude a formacao para 70 Infantaria / 30 Cavalaria / 0 Arqueiros
+- Troque para seu melhor heroi defensivo
+- Re-entre na guarnicao somente com formacao defensiva
+
+Tropas ofensivas na guarnicao custam nossa defesa. Aja agora.
+EMP — Imperio [1648]` },
+
+      { tag: 'Ativar reserva — T-20 min', type: 'standard',
+        text: `LIDER RESERVA DO RALLY: ${bk2}
+${bk2}, por favor teletransporte e prepare-se para hospedar o rally.
+O lider principal nao confirmou. Ativando reserva agora.
+
+Todos os membros: aguardem. Entre assim que o rally abrir.
+Formacao: 50 / 20 / 30 — Heroi 1: Amadeus ou Chenko` },
+
+      { tag: 'Lembrete de formacao — T-10 min', type: 'standard',
+        text: `10 MINUTOS — Configure sua marcha agora.
+
+ATAQUE: 50 Infantaria / 20 Cavalaria / 30 Arqueiros
+Heroi 1: Amadeus — Reserva: Chenko
+Sem Amadeus ou Chenko: use seu melhor heroi no slot 1.
+
+GUARNICAO: 70 Infantaria / 30 Cavalaria / 0 Arqueiros
+Se esta na guarnicao com tropas ofensivas — saia agora.
+
+Entre no rally imediatamente quando aparecer. Nao espere.` },
+
+      { tag: 'Chamada para entrar — Inicio', type: 'standard',
+        text: `RALLY ABERTO — ENTRE AGORA
+Formacao: 50 / 20 / 30 (Infantaria / Cavalaria / Arqueiros)
+Heroi 1: Amadeus ou Chenko
+Tempo do rally: 1 minuto
+Nao espere — entre imediatamente.` }
+    ],
+
+    ar: [
+      { tag: 'تنبيه المعركة — قبل 60 دقيقة', type: 'standard',
+        text: `تنبيه المعركة — ${ev}
+المعركة تبدأ خلال 60 دقيقة.
+
+قادة التجمع:
+- الرئيسي: ${pr}
+- الاحتياطي: ${bk}
+
+هجوم (تجمع): 50 مشاة / 20 فرسان / 30 رماة
+حراسة (دفاع): 70 مشاة / 30 فرسان / 0 رماة
+
+البطل الاول: Amadeus (او Chenko)
+وقت التجمع: 1 دقيقة
+
+اذا كنت في الحراسة بتشكيل هجومي — اخرج الان وغير الى 70/30/0
+ردوا بـ 1 اذا كنتم مستعدين.
+EMP — الامبراطورية [1648]` },
+
+      { tag: 'انتقال + تحقق الحراسة — قبل 30 دقيقة', type: 'standard',
+        text: `انتقل الان — ${pr}
+${pr}، انتقل الى منطقة المعركة وأكد هنا.
+
+تحذير الحراسة:
+اذا كنت في الحراسة بتشكيل 50/20/30 — اخرج الان.
+غير الى 70/30/0 قبل العودة الى الحراسة.
+القوات الهجومية في الحراسة تضعف دفاعنا.
+
+جميع الاعضاء: كونوا مستعدين للانضمام عند فتح التجمع.
+التشكيل: 50 / 20 / 30 — البطل الاول: Amadeus او Chenko
+وقت التجمع: 1 دقيقة` },
+
+      { tag: 'اخلاء الحراسة — عاجل', type: 'garrison',
+        text: `تنبيه الحراسة — اخلاء فوري
+اذا كنت في الحراسة بتشكيل هجومي (50/20/30):
+- اخرج من الحراسة فورا
+- غير التشكيل الى 70 مشاة / 30 فرسان / 0 رماة
+- غير الى افضل بطل دفاعي لديك
+- ادخل الحراسة مجددا بالتشكيل الدفاعي فقط
+
+القوات الهجومية في الحراسة تكلفنا دفاعنا. تصرف الان.
+EMP — الامبراطورية [1648]` },
+
+      { tag: 'تفعيل الاحتياطي — قبل 20 دقيقة', type: 'standard',
+        text: `قائد التجمع الاحتياطي: ${bk2}
+${bk2}، انتقل والاستعداد لاستضافة التجمع.
+القائد الرئيسي لم يؤكد. نقوم بتفعيل الاحتياطي الان.
+
+جميع الاعضاء: انتظروا. انضموا فور فتح التجمع.
+التشكيل: 50 / 20 / 30 — البطل الاول: Amadeus او Chenko` },
+
+      { tag: 'تذكير التشكيل — قبل 10 دقائق', type: 'standard',
+        text: `10 دقائق — اضبطوا مسيرتكم الان.
+
+هجوم: 50 مشاة / 20 فرسان / 30 رماة
+البطل الاول: Amadeus — الاحتياطي: Chenko
+بدون Amadeus او Chenko: ضع افضل بطل في المكان الاول.
+
+حراسة: 70 مشاة / 30 فرسان / 0 رماة
+اذا كنت في الحراسة بقوات هجومية — اخرج الان.
+
+انضم للتجمع فور ظهوره. لا تنتظر.` },
+
+      { tag: 'دعوة الانضمام — بدء المعركة', type: 'standard',
+        text: `التجمع مفتوح — انضم الان
+التشكيل: 50 / 20 / 30 (مشاة / فرسان / رماة)
+البطل الاول: Amadeus او Chenko
+وقت التجمع: 1 دقيقة
+لا تنتظر — انضم فورا.` }
+    ]
+  };
+  return msgs[lang] || msgs.en;
+}
+
+function renderMessages() {
+  const ev = document.getElementById('inp-event').value.trim();
+  const pr = document.getElementById('inp-primary').value.trim();
+  const bk = document.getElementById('inp-backup').value.trim();
+  const bk2 = document.getElementById('inp-backup2').value.trim();
+  const msgs = getMessages(currentLang, ev, pr, bk, bk2);
+  window._msgs = msgs;
+  const c = document.getElementById('messages-container');
+  c.innerHTML = msgs.map((m, i) => {
+    const isGarrison = m.type === 'garrison';
+    const tagClass = isGarrison ? 'msg-tag msg-tag-red' : 'msg-tag';
+    const blockClass = isGarrison ? 'msg-block msg-garrison' : 'msg-block';
+    return `<div class="${blockClass}">
+      <div class="msg-block-header">
+        <span class="${tagClass}">${m.tag}</span>
+        <button class="copy-btn" onclick="copyMsg(this,${i})">Copy</button>
+      </div>
+      <pre class="msg-text">${escapeHtml(m.text)}</pre>
+    </div>`;
+  }).join('');
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyMsg(btn, i) {
+  navigator.clipboard.writeText(window._msgs[i].text).then(() => {
+    btn.textContent = 'Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+renderMessages();
+</script>
+</body>
+</html>
